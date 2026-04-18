@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Trainer — Articulation Game</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface2: #F3F2EE;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #6B6B66;
+    --text3: #9B9B94;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --amber-dark: #633806;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --coral-dark: #712B13;
+    --green: #1D9E75;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --red-dark: #791F1F;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 20px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .hdr-title { font-size: 20px; font-weight: 500; color: var(--text); }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: .9rem 1rem;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .stat-val { font-size: 22px; font-weight: 500; color: var(--text); }
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border-md);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text);
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--purple); color: #fff; border-color: transparent; }
+  .btn-primary:hover { background: var(--purple-dark); }
+  .btn-success { background: var(--teal); color: #fff; border-color: transparent; }
+  .btn-success:hover { background: var(--teal-dark); }
+  .btn-danger { background: var(--red); color: #fff; border-color: transparent; }
+  .btn-danger:hover { background: var(--red-dark); }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 8px;
+  }
+  .badge-purple { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+  .badge-amber { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-coral { background: var(--coral-light); color: var(--coral-dark); }
+  .xp-bar-wrap {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 6px 0 2px;
+  }
+  .xp-bar { height: 100%; background: var(--purple); border-radius: 4px; transition: width .5s; }
+  .drill-text {
+    font-size: 17px;
+    line-height: 1.9;
+    color: var(--text);
+    font-family: 'DM Serif Display', serif;
+    padding: 1.25rem;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    margin: 12px 0;
+    letter-spacing: .02em;
+  }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .mode-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .mode-card:hover { border-color: var(--border-md); }
+  .mode-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .mode-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .mode-desc { font-size: 11px; color: var(--text2); line-height: 1.4; }
+  .feedback-box {
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .feedback-great { background: var(--teal-light); color: var(--teal-dark); border: 0.5px solid #5DCAA5; }
+  .feedback-ok { background: var(--amber-light); color: var(--amber-dark); border: 0.5px solid var(--amber); }
+  .feedback-miss { background: var(--red-light); color: var(--red-dark); border: 0.5px solid #F09595; }
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; color: var(--text2); width: 120px; flex-shrink: 0; }
+  .progress-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .6s; }
+  .trophy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .trophy {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 12px;
+    color: var(--text3);
+    border: 0.5px solid var(--border);
+  }
+  .trophy.earned { background: var(--purple-light); color: var(--purple-dark); border-color: #AFA9EC; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .result-big { font-size: 52px; font-weight: 500; color: var(--text); text-align: center; padding: 1rem 0; font-family: 'DM Serif Display', serif; }
+  .result-sub { font-size: 14px; color: var(--text2); text-align: center; margin-bottom: 1rem; }
+  .timer-arc { transition: stroke-dashoffset .9s linear; }
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="hdr">
+      <div class="hdr-title">Voice trainer</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:13px;color:var(--purple);font-weight:500" id="h-level">Level 1</span>
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--teal)"></div>
+        <span style="font-size:12px;color:var(--text2)" id="h-streak">0 day streak</span>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">total XP</div><div class="stat-val" id="h-xp">0</div></div>
+      <div class="stat"><div class="stat-label">sessions</div><div class="stat-val" id="h-sessions">0</div></div>
+      <div class="stat"><div class="stat-label">drills done</div><div class="stat-val" id="h-drills">0</div></div>
+      <div class="stat"><div class="stat-label">best score</div><div class="stat-val" id="h-best">—</div></div>
+    </div>
+
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:12px;color:var(--text2)">XP to next level</span>
+      <span style="font-size:12px;color:var(--purple);font-weight:500" id="h-xp-label">0 / 200</span>
+    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar" id="h-xp-bar" style="width:0%"></div></div>
+
+    <div style="margin:1.5rem 0 .75rem;font-size:13px;font-weight:500;color:var(--text)">Choose your training mode</div>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startMode('articulation')">
+        <div class="mode-icon" style="background:var(--purple-light);color:var(--purple-dark)">A</div>
+        <div class="mode-title">Articulation drill</div>
+        <div class="mode-desc">Over-articulation, syllable precision, jaw control</div>
+      </div>
+      <div class="mode-card" onclick="startMode('consonants')">
+        <div class="mode-icon" style="background:var(--teal-light);color:var(--teal-dark)">C</div>
+        <div class="mode-title">Final consonants</div>
+        <div class="mode-desc">Stop dropping word endings — -t, -d, -tion, -ing</div>
+      </div>
+      <div class="mode-card" onclick="startMode('twisters')">
+        <div class="mode-icon" style="background:var(--amber-light);color:var(--amber-dark)">T</div>
+        <div class="mode-title">Tongue twisters</div>
+        <div class="mode-desc">Precision at speed — clarity before velocity</div>
+      </div>
+      <div class="mode-card" onclick="startMode('pace')">
+        <div class="mode-icon" style="background:var(--coral-light);color:var(--coral-dark)">P</div>
+        <div class="mode-title">Pace control</div>
+        <div class="mode-desc">Speed variation, strategic pause, 3-speed delivery</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px">Skills progress</div>
+      <div class="progress-row"><div class="progress-label">Articulation</div><div class="progress-track"><div class="progress-fill" id="p-art" style="width:10%;background:var(--purple)"></div></div><span style="font-size:12px;color:var(--text3);min-width:32px;text-align:right" id="p-art-n">10%</span></div>
+      <div class="progress-row"><div class="progress-label">Final consonants</div><div class="progress-track"><div class="progress-fill" id="p-con" style="width:5%;background:var(--teal)"></div></div><span style="font-size:12px;color:var(--text3);min-width:32px;text-align:right" id="p-con-n">5%</span></div>
+      <div class="progress-row"><div class="progress-label">Tongue twisters</div><div class="progress-track"><div class="progress-fill" id="p-twi" style="width:5%;background:var(--amber)"></div></div><span style="font-size:12px;color:var(--text3);min-width:32px;text-align:right" id="p-twi-n">5%</span></div>
+      <div class="progress-row"><div class="progress-label">Pace control</div><div class="progress-track"><div class="progress-fill" id="p-pac" style="width:5%;background:var(--coral)"></div></div><span style="font-size:12px;color:var(--text3);min-width:32px;text-align:right" id="p-pac-n">5%</span></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px">Trophies</div>
+      <div class="trophy-row" id="trophy-row">
+        <div class="trophy" id="t-first">First session</div>
+        <div class="trophy" id="t-10drills">10 drills</div>
+        <div class="trophy" id="t-streak3">3-day streak</div>
+        <div class="trophy" id="t-perfect">Perfect round</div>
+        <div class="trophy" id="t-level5">Level 5</div>
+        <div class="trophy" id="t-100xp">100 XP</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRILL -->
+  <div class="screen" id="s-drill">
+    <div class="hdr">
+      <button class="btn" onclick="goHome()" style="font-size:12px;padding:6px 12px">← Home</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:13px;color:var(--text2)" id="d-progress">1 / 5</span>
+        <span style="font-size:14px;font-weight:500;color:var(--purple)" id="d-score-display">0 pts</span>
+      </div>
+    </div>
+
+    <div class="card" id="d-card">
+      <div class="badge" id="d-badge">Articulation</div>
+      <div style="font-size:15px;font-weight:500;margin-bottom:6px" id="d-title">Over-articulation drill</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px" id="d-instruction">Say this aloud — exaggerate every syllable.</div>
+      <div class="drill-text" id="d-text"></div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:16px 0 8px">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#E8E8E3" stroke-width="4"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="var(--purple)" stroke-width="4"
+            stroke-dasharray="163" stroke-dashoffset="163" stroke-linecap="round"
+            transform="rotate(-90 32 32)" id="d-arc" class="timer-arc"/>
+          <text x="32" y="37" text-anchor="middle" font-size="16" font-weight="500" fill="var(--text)" id="d-timer-text" font-family="DM Sans, sans-serif">—</text>
+        </svg>
+        <div>
+          <div style="font-size:12px;color:var(--text2)">Practice time</div>
+          <button class="btn btn-primary" id="d-timer-btn" onclick="startDrillTimer()" style="margin-top:6px;font-size:12px;padding:7px 16px">Start timer</button>
+        </div>
+      </div>
+
+      <div id="d-feedback" style="display:none"></div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">How did you do?</div>
+    <div class="btn-row" id="d-rating-row">
+      <button class="btn btn-success" onclick="rateDrill(3)">Nailed it (+30 XP)</button>
+      <button class="btn" onclick="rateDrill(2)">Mostly good (+15 XP)</button>
+      <button class="btn btn-danger" onclick="rateDrill(1)">Struggled (+5 XP)</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="s-result">
+    <div class="hdr">
+      <div class="hdr-title">Round complete</div>
+      <div id="r-level-badge" style="font-size:12px;color:var(--purple);font-weight:500"></div>
+    </div>
+    <div class="result-big" id="r-score"></div>
+    <div class="result-sub" id="r-sub"></div>
+    <div id="r-xp-earned" style="text-align:center;font-size:14px;color:var(--purple-dark);font-weight:500;margin-bottom:1rem"></div>
+
+    <div class="card">
+      <div style="margin-bottom:6px;display:flex;justify-content:space-between">
+        <span style="font-size:13px;color:var(--text2)">Level progress</span>
+        <span style="font-size:12px;color:var(--purple);font-weight:500" id="r-xp-label"></span>
+      </div>
+      <div class="xp-bar-wrap"><div class="xp-bar" id="r-xp-bar" style="width:0%"></div></div>
+    </div>
+
+    <div id="r-feedback" class="feedback-box feedback-great" style="margin-bottom:1rem"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="playAgain()">Play again</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var G = {
+  xp:0, level:1, sessions:0, drills:0, best:0, streak:1,
+  skills:{articulation:10,consonants:5,twisters:5,pace:5},
+  trophies:{first:false,drills10:false,streak3:false,perfect:false,level5:false,xp100:false}
+};
+
+var DRILLS = {
+  articulation:[
+    {title:'Over-articulation drill',badge:'Articulation',badgeClass:'badge-purple',instruction:'Say aloud — exaggerate every syllable. Do it twice: slow, then normal speed.',time:30,text:'Pre-cise e-nun-ci-a-tion de-mands de-lib-er-ate tongue place-ment. Each syl-la-ble de-serves its com-plete mo-ment.'},
+    {title:'Jaw opening drill',badge:'Articulation',badgeClass:'badge-purple',instruction:'Open your jaw wider than feels natural on every vowel. Feel the space.',time:25,text:'Ar-tic-u-la-tion au-thor-i-ty. Open ob-vi-ous or-a-tor. Al-ways al-low am-ple jaw mo-tion.'},
+    {title:'Lip precision',badge:'Articulation',badgeClass:'badge-purple',instruction:'Feel your lips meet cleanly on every P, B, and M. No lazy lips.',time:25,text:'Pub-lic pre-sen-ta-tion de-mands pre-ci-sion. Pro-per lip move-ment pro-duces pow-er-ful pro-nun-ci-a-tion.'},
+    {title:'Slow-motion sentence',badge:'Articulation',badgeClass:'badge-purple',instruction:'Read at one-quarter your normal speed. Every sound fully formed.',time:30,text:'The au-di-ence de-serves ev-ery syl-la-ble. Do not rob them of your words by mov-ing too fast through your own sen-ten-ces.'},
+    {title:'Mirror drill',badge:'Articulation',badgeClass:'badge-purple',instruction:'If you have a mirror — use it. Watch your mouth shape each sound.',time:20,text:'Par-tic-u-lar-ly im-por-tant com-mu-ni-ca-tion re-quires com-plete ar-tic-u-la-tion of ev-ery sound with-out ex-cep-tion.'}
+  ],
+  consonants:[
+    {title:'End-stop drill',badge:'Final consonants',badgeClass:'badge-teal',instruction:'Bite off each final consonant hard. Feel the definite stop at the end.',time:20,text:'stopped · dropped · important · government · distinct · present · moment · argument · relevant'},
+    {title:'-tion endings',badge:'Final consonants',badgeClass:'badge-teal',instruction:'Never swallow -tion. It ends with a clear N, not a mumble.',time:20,text:'Communication. Articulation. Presentation. Organization. Pronunciation. Enunciation. Collaboration. Determination.'},
+    {title:'-ing precision',badge:'Final consonants',badgeClass:'badge-teal',instruction:'-ing ends with a hard G-sound. Not -in. Not -en. -ING.',time:20,text:'Speaking. Thinking. Moving. Running. Presenting. Delivering. Communicating. Commanding. Performing. Engaging.'},
+    {title:'T and D endings',badge:'Final consonants',badgeClass:'badge-teal',instruction:'Every final T and D must be audible. Tap the tongue behind the teeth.',time:20,text:'Want. Need. Distinct. Exact. Direct. Result. Fact. Round. Found. Profound. And. Stand. Command.'},
+    {title:'Contrast pairs',badge:'Final consonants',badgeClass:'badge-teal',instruction:'Say each pair — feel the difference between the crisp and sloppy version.',time:25,text:'sayin / saying · goin / going · workin / working · somethin / something · everythin / everything'}
+  ],
+  twisters:[
+    {title:'Red leather',badge:'Tongue twister',badgeClass:'badge-amber',instruction:'NOT for speed. Slow, then medium. Every consonant crisp. Speed is last.',time:30,text:'Red leather, yellow leather. Red leather, yellow leather. Red leather, yellow leather.'},
+    {title:'Unique New York',badge:'Tongue twister',badgeClass:'badge-amber',instruction:'Each word must be fully formed. Say 5 times — increase speed each round.',time:25,text:'Unique New York. Unique New York. Unique New York. Unique New York. Unique New York.'},
+    {title:'Tip of the tongue',badge:'Tongue twister',badgeClass:'badge-amber',instruction:'Classic for lip and tongue placement. Say slowly — feel the articulator movement.',time:30,text:'The tip of the tongue, the teeth, the lips. The tip of the tongue, the teeth, the lips.'},
+    {title:'Peggy Babcock',badge:'Tongue twister',badgeClass:'badge-amber',instruction:'One of the hardest for jaw and lip coordination. Go slow.',time:20,text:'Peggy Babcock. Peggy Babcock. Peggy Babcock. Peggy Babcock. Peggy Babcock.'},
+    {title:'Rubber baby',badge:'Tongue twister',badgeClass:'badge-amber',instruction:'Builds bilabial (lip) muscle memory. Say clearly, not fast.',time:25,text:'Rubber baby buggy bumpers. Rubber baby buggy bumpers. Rubber baby buggy bumpers.'}
+  ],
+  pace:[
+    {title:'3-speed delivery',badge:'Pace control',badgeClass:'badge-coral',instruction:'Read this in 3 passes: fast, medium, then very slow on the last sentence.',time:35,text:'Good morning — I want to share something with you today about the power of communication. This next point is what everything else builds on. Take. It. In.'},
+    {title:'Strategic pause',badge:'Pace control',badgeClass:'badge-coral',instruction:'Where you see ... pause for a full 2 seconds. Resist filling the silence.',time:30,text:'The most powerful speakers ... do not rush. They know ... that silence ... makes the audience ... lean forward.'},
+    {title:'Emphasis mapping',badge:'Pace control',badgeClass:'badge-coral',instruction:'Stressed words (CAPS) get slower delivery. Unstressed words speed up.',time:30,text:'I am not telling you to speak SLOWLY. I am telling you to speak DELIBERATELY. The DIFFERENCE is everything.'},
+    {title:'Slow your peak',badge:'Pace control',badgeClass:'badge-coral',instruction:'You naturally speed up on key points. Drill the opposite — slow for the key idea.',time:25,text:'Here is what most speakers miss ... the important idea deserves ... the most time. Not the least.'},
+    {title:'Vary and contrast',badge:'Pace control',badgeClass:'badge-coral',instruction:'Fast delivery for context, slow for impact. Practice the contrast deliberately.',time:30,text:'There are hundreds of reasons people fail to connect with an audience. Here is the main one. They never pause.'}
+  ]
+};
+
+var MODE_SKILLS={articulation:'articulation',consonants:'consonants',twisters:'twisters',pace:'pace'};
+var curMode='',curDrillIdx=0,curDrills=[],curScore=0,drillTimerInt=null,drillTimerSec=0;
+
+function goScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){clearInterval(drillTimerInt);updateHomeUI();goScreen('s-home');}
+
+function startMode(mode){
+  curMode=mode;curDrills=DRILLS[mode].slice();curDrillIdx=0;curScore=0;G.sessions++;
+  checkTrophy('first');showDrill();goScreen('s-drill');
+}
+
+function showDrill(){
+  clearInterval(drillTimerInt);
+  var d=curDrills[curDrillIdx];
+  document.getElementById('d-badge').textContent=d.badge;
+  document.getElementById('d-badge').className='badge '+d.badgeClass;
+  document.getElementById('d-title').textContent=d.title;
+  document.getElementById('d-instruction').textContent=d.instruction;
+  document.getElementById('d-text').textContent=d.text;
+  document.getElementById('d-progress').textContent=(curDrillIdx+1)+' / '+curDrills.length;
+  document.getElementById('d-score-display').textContent=curScore+' pts';
+  document.getElementById('d-feedback').style.display='none';
+  document.getElementById('d-timer-text').textContent=d.time;
+  document.getElementById('d-timer-btn').textContent='Start timer';
+  document.getElementById('d-timer-btn').disabled=false;
+  document.getElementById('d-arc').style.strokeDashoffset='163';
+  drillTimerSec=d.time;
+  document.getElementById('d-rating-row').innerHTML='<button class="btn btn-success" onclick="rateDrill(3)">Nailed it (+30 XP)</button><button class="btn" onclick="rateDrill(2)">Mostly good (+15 XP)</button><button class="btn btn-danger" onclick="rateDrill(1)">Struggled (+5 XP)</button>';
+}
+
+function startDrillTimer(){
+  clearInterval(drillTimerInt);
+  var d=curDrills[curDrillIdx];drillTimerSec=d.time;var total=d.time;
+  document.getElementById('d-timer-btn').textContent='Running...';
+  document.getElementById('d-timer-btn').disabled=true;
+  drillTimerInt=setInterval(function(){
+    drillTimerSec--;
+    document.getElementById('d-timer-text').textContent=Math.max(0,drillTimerSec);
+    var offset=Math.round(163-(163*(total-drillTimerSec)/total));
+    document.getElementById('d-arc').style.strokeDashoffset=offset;
+    if(drillTimerSec<=0){clearInterval(drillTimerInt);document.getElementById('d-timer-btn').textContent='Done';}
+  },1000);
+}
+
+function rateDrill(rating){
+  clearInterval(drillTimerInt);
+  var pts=rating===3?30:rating===2?15:5;
+  curScore+=pts;G.xp+=pts;G.drills++;
+  var fb=document.getElementById('d-feedback');fb.style.display='block';
+  if(rating===3){fb.className='feedback-box feedback-great';fb.textContent='Great work! +'+pts+' XP. Your articulators are building muscle memory.';}
+  else if(rating===2){fb.className='feedback-box feedback-ok';fb.textContent='Good effort! +'+pts+' XP. Keep pushing the consonant precision a bit harder.';}
+  else{fb.className='feedback-box feedback-miss';fb.textContent='Honest answer! +'+pts+' XP. This drill is worth revisiting — the tough ones build the most.';}
+  var skill=MODE_SKILLS[curMode];
+  G.skills[skill]=Math.min(100,G.skills[skill]+(rating*3));
+  checkLevelUp();checkTrophies();
+  document.getElementById('d-rating-row').innerHTML='';
+  setTimeout(function(){curDrillIdx++;if(curDrillIdx>=curDrills.length){showResult();}else{showDrill();}},1800);
+}
+
+function checkLevelUp(){if(G.xp>=G.level*200)G.level=Math.floor(G.xp/200)+1;}
+
+function checkTrophy(name){
+  if(!G.trophies[name]){
+    G.trophies[name]=true;
+    var map={first:'t-first',drills10:'t-10drills',streak3:'t-streak3',perfect:'t-perfect',level5:'t-level5',xp100:'t-100xp'};
+    var el=document.getElementById(map[name]);if(el)el.classList.add('earned');
+  }
+}
+
+function checkTrophies(){
+  if(G.drills>=1)checkTrophy('first');
+  if(G.drills>=10)checkTrophy('drills10');
+  if(G.streak>=3)checkTrophy('streak3');
+  if(curScore>=150)checkTrophy('perfect');
+  if(G.level>=5)checkTrophy('level5');
+  if(G.xp>=100)checkTrophy('xp100');
+}
+
+function showResult(){
+  var maxPossible=curDrills.length*30;
+  var pct=Math.round((curScore/maxPossible)*100);
+  document.getElementById('r-score').textContent=curScore+' pts';
+  document.getElementById('r-sub').textContent=pct+'% of possible score this round';
+  document.getElementById('r-xp-earned').textContent='+'+curScore+' XP earned';
+  document.getElementById('r-level-badge').textContent='Level '+G.level;
+  var xpInLevel=G.xp%200;var xpPct=Math.round((xpInLevel/200)*100);
+  document.getElementById('r-xp-label').textContent=xpInLevel+' / 200 XP';
+  document.getElementById('r-xp-bar').style.width=xpPct+'%';
+  if(G.xp>G.best)G.best=G.xp;
+  var rfb=document.getElementById('r-feedback');
+  if(pct>=80){rfb.className='feedback-box feedback-great';rfb.textContent='Outstanding round. Your precision under speed is improving. Your audience will feel the difference within days.';}
+  else if(pct>=50){rfb.className='feedback-box feedback-ok';rfb.textContent='Solid session. Target the drills you struggled with in your next round — repetition on the hard ones is where the growth is.';}
+  else{rfb.className='feedback-box feedback-miss';rfb.textContent='These drills are genuinely hard. Keep showing up — the physical habits take time to wire in. Consistency beats perfection.';}
+  checkTrophies();goScreen('s-result');
+}
+
+function playAgain(){startMode(curMode);goScreen('s-drill');}
+
+function updateHomeUI(){
+  document.getElementById('h-xp').textContent=G.xp;
+  document.getElementById('h-sessions').textContent=G.sessions;
+  document.getElementById('h-drills').textContent=G.drills;
+  document.getElementById('h-best').textContent=G.best>0?G.best+' XP':'—';
+  document.getElementById('h-streak').textContent=G.streak+' day streak';
+  document.getElementById('h-level').textContent='Level '+G.level;
+  var xpInLevel=G.xp%200;
+  document.getElementById('h-xp-label').textContent=xpInLevel+' / 200 XP';
+  document.getElementById('h-xp-bar').style.width=Math.round((xpInLevel/200)*100)+'%';
+  var skills={'p-art':G.skills.articulation,'p-con':G.skills.consonants,'p-twi':G.skills.twisters,'p-pac':G.skills.pace};
+  for(var k in skills){var v=Math.min(100,Math.round(skills[k]));document.getElementById(k).style.width=v+'%';document.getElementById(k+'-n').textContent=v+'%';}
+  checkTrophies();
+}
+
+updateHomeUI();
+</script>
+</body>
+</html>
